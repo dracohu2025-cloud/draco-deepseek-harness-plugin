@@ -17,10 +17,10 @@ Install and wire these plugins for the human. Do not invent other package names 
 1. Confirm `node -v` is `v22.19+` on the 22 line, or `v24+`. Node 23 is not supported.
 2. Confirm `dsh --version` works. If it does not: `npm install -g @deepseek-ai/dsh` (verified with `0.1.1-rc.1`).
 3. Confirm `pnpm --version` works. `dsh plugin` forwards to pnpm. If it does not: `corepack enable` then `corepack prepare pnpm@11.7.0 --activate` (or `npm install -g pnpm`).
-4. Run the five `dsh plugin --profile web add …` commands in [Install](#2-install-the-plugins). Skip a line only when the human asked for a subset.
+4. Run the six `dsh plugin --profile web add …` commands in [Install](#2-install-the-plugins). Skip a line only when the human asked for a subset.
 5. If `dsh --profile web` (or `dsh web`) is already running, **stop it and start it again**. New plugins load only on boot.
 6. Tell the human to open `http://127.0.0.1:3080` → **Settings → Draco-suite** and finish login / **Save and verify** (see [First run](#4-first-run-settings--draco-suite)). You cannot complete OAuth in their browser.
-7. Verify with `dsh plugin --profile web list`. The names to look for are `draco-grok-oauth`, `draco-codex-oauth`, `draco-speech-gen`, `draco-seedance-gen`, `draco-x-search`.
+7. Verify with `dsh plugin --profile web list`. The names to look for are `draco-grok-oauth`, `draco-codex-oauth`, `draco-anthropic-oauth`, `draco-speech-gen`, `draco-seedance-gen`, `draco-x-search`.
 8. After a later `main` lands, run `dsh plugin --profile web update <package>` (never `remove` then `add` for a normal upgrade), then restart `dsh`.
 
 Never use `--profile draco`. Never `git clone` the harness fork to “install” these plugins.
@@ -33,13 +33,13 @@ Never use `--profile draco`. Never `git clone` the harness fork to “install”
 | Official `dsh` CLI | `dsh --version` | `npm install -g @deepseek-ai/dsh` |
 | pnpm on `PATH` | `pnpm --version` | `corepack enable` |
 
-`dsh web` and `dsh --profile web` are the same Web UI (`http://127.0.0.1:3080` by default). Official DeepSeek chat still needs `DEEPSEEK_API_KEY` in the environment or `$DSH_HOME/.env` (`$DSH_HOME` is `~/.dsh` unless you set it). These plugins add Grok, GPT-5.6, image, video, speech, and X search on top of that.
+`dsh web` and `dsh --profile web` are the same Web UI (`http://127.0.0.1:3080` by default). Official DeepSeek chat still needs `DEEPSEEK_API_KEY` in the environment or `$DSH_HOME/.env` (`$DSH_HOME` is `~/.dsh` unless you set it). These plugins add Grok, GPT-5.6, Claude, image, video, speech, and X search on top of that.
 
 Verified against official `dsh` `0.1.1-rc.1`.
 
 ### 2. Install the plugins
 
-Each plugin is independent and lives in its own subdirectory. pnpm’s `#path:` selects that folder — all five commands look the same. Install only the ones you want, or all five:
+Each plugin is independent and lives in its own subdirectory. pnpm’s `#path:` selects that folder — all six commands look the same. Install only the ones you want, or all six:
 
 ```sh
 # SuperGrok / xAI — Grok 4.6 + Grok Imagine image/video
@@ -47,6 +47,9 @@ dsh plugin --profile web add github:dracohu2025-cloud/draco-deepseek-harness-plu
 
 # Codex / ChatGPT — GPT-5.6 Sol / Terra / Luna + gpt-image-2
 dsh plugin --profile web add github:dracohu2025-cloud/draco-deepseek-harness-plugin#path:codex
+
+# Claude / Anthropic — Pro / Max OAuth + Claude Sonnet 4.5 / Opus 4.1 / Haiku 4.5
+dsh plugin --profile web add github:dracohu2025-cloud/draco-deepseek-harness-plugin#path:anthropic
 
 # Speech / TTS — speech_generate (Volcengine Doubao TTS / Seed-Audio)
 dsh plugin --profile web add github:dracohu2025-cloud/draco-deepseek-harness-plugin#path:speech
@@ -85,6 +88,7 @@ Every installed plugin puts cards on **Settings → Draco-suite**. A green ready
 |---|---|---|
 | SuperGrok | **Sign in with SuperGrok** and approve the device-code URL. Fallback: paste `XAI_API_KEY` and pick **xAI (API key)**. CLI: `/grok-login`, `/grok-status`. | Composer lists **Grok 4.6**. Tokens: `$DSH_HOME/draco/xai-oauth.json`. |
 | Codex | **Sign in with Codex** and approve `https://auth.openai.com/codex/device`. CLI: `/codex-login`, `/codex-status`. | Composer lists **GPT-5.6 Sol / Terra / Luna**. Tokens: `$DSH_HOME/draco/codex-oauth.json`. |
+| Claude (Pro / Max) | No Settings card yet. Run **`/claude-login`**, open the printed `claude.ai` URL, approve, copy the `code##state` string from the callback page, then run **`/claude-login <code##state>`**. CLI: `/claude-status`, `/claude-logout`. | Composer lists **Claude Sonnet 4.5 / Opus 4.1 / Haiku 4.5**. Tokens: `$DSH_HOME/draco/claude-oauth.json`. |
 | Image generation | One dropdown: `Off`, `grok-imagine-image-2.0 (1K/2K)`, `gpt-image-2-low/medium/high` (Codex rows appear after Codex login). Closed control shows the full model id. | Selected Imagine / Codex row has a green dot. SuperGrok-only defaults to Imagine 2.0 1K. Codex-only defaults to `gpt-image-2` medium. Both signed in: pick a row yourself. |
 | Video generation | One dropdown: `Off`, `grok-imagine-video-1.5`, plus Seedance rows when that plugin is installed. | Selected row has a green dot. SuperGrok login defaults video to Imagine Video 1.5. Seedance still needs **Save and verify**. |
 | Speech | Pick **doubao-tts** or **seed-audio-1.0**. Paste keys. **Save and verify**. | Green dot on the selected backend. Seed-Audio often takes 30s+ (host waits up to 120s). Doubao TTS is usually a few seconds. |
@@ -95,6 +99,7 @@ Credentials (paste on the card, or export in the environment):
 | Backend | Keys |
 |---|---|
 | SuperGrok API-key route | `XAI_API_KEY` |
+| Claude API-key route (optional alternative to OAuth) | `ANTHROPIC_API_KEY` |
 | Doubao TTS | `VOLCENGINE_TTS_APP_ID` + `VOLCENGINE_TTS_ACCESS_TOKEN` |
 | Seed-Audio 1.0 | `SEED_AUDIO_API_KEY` (Ark API key for the Seed-Audio endpoint; not the TTS token) |
 | Seedance 2.0 | `ARK_API_KEY` (same Ark key used for Volcengine LLMs) |
@@ -110,6 +115,7 @@ In the composer, pick **Grok 4.6** or **GPT-5.6 Sol / Terra / Luna**. The same c
 |---|---|---|
 | Grok 4.6 | Low / Medium / High / Extra high | High. Cannot turn reasoning off. |
 | GPT-5.6 Sol / Terra / Luna | None / Low / Medium / High / Extra high / Max | Medium |
+| Claude Sonnet 4.5 / Opus 4.1 / Haiku 4.5 | None / Low / Medium / High (extended-thinking budget) | None. |
 
 Then talk. The model calls the tools. You do not type tool names.
 
@@ -137,6 +143,7 @@ JPEG/PNG you attach in chat reach Grok 4.6 as Responses `input_image`. Grok 4.6 
 ```sh
 dsh plugin --profile web update draco-grok-oauth
 dsh plugin --profile web update draco-codex-oauth
+dsh plugin --profile web update draco-anthropic-oauth
 dsh plugin --profile web update draco-speech-gen
 dsh plugin --profile web update draco-seedance-gen
 dsh plugin --profile web update draco-x-search
@@ -156,6 +163,7 @@ dsh plugin --profile web add 'github:dracohu2025-cloud/draco-deepseek-harness-pl
 ```sh
 dsh plugin --profile web remove draco-grok-oauth
 dsh plugin --profile web remove draco-codex-oauth
+dsh plugin --profile web remove draco-anthropic-oauth
 dsh plugin --profile web remove draco-speech-gen
 dsh plugin --profile web remove draco-seedance-gen
 dsh plugin --profile web remove draco-x-search
@@ -169,6 +177,7 @@ Then restart `dsh`.
 |---|---|---|
 | SuperGrok / xAI | `draco-grok-oauth` (`#path:grok`) | [grok/README.md](./grok/README.md) |
 | Codex / ChatGPT | `draco-codex-oauth` (`#path:codex`) | [codex/README.md](./codex/README.md) |
+| Claude / Anthropic | `draco-anthropic-oauth` (`#path:anthropic`) | [anthropic/README.md](./anthropic/README.md) |
 | Speech / TTS | `draco-speech-gen` (`#path:speech`) | [speech/README.md](./speech/README.md) |
 | Seedance 2.0 | `draco-seedance-gen` (`#path:seedance`) | [seedance/README.md](./seedance/README.md) |
 | X Search | `draco-x-search` (`#path:x-search`) | [x-search/README.md](./x-search/README.md) |
@@ -187,7 +196,7 @@ dsh plugin --profile web remove draco-music-gen
 
 ### Develop
 
-Source lives in the Draco fork of DeepSeek Harness (`packages/draco/…`). This repository is the **publish face**: built artifacts plus bundle patches. After a user-visible plugin change: rebuild in the fork, run `node scripts/sync-from-fork.mjs` (it copies `lib/` and then runs `scripts/verify-plugin-ids.mjs` so SuperGrok, Codex, speech, Seedance, and X Search do not share Loader row ids, exclusive tool names, or Settings seat ids; `video_generate` is shared on purpose; `x_search` is exclusive to this layer), update this README (and the layer README when that layer changes), then commit and push `main`. A new modality gets its own `#path:` bundle and new ids on first landing; do not park it inside SuperGrok or Codex.
+Source lives in the Draco fork of DeepSeek Harness (`packages/draco/…`). This repository is the **publish face**: built artifacts plus bundle patches. After a user-visible plugin change: rebuild in the fork, run `node scripts/sync-from-fork.mjs` (it copies `lib/` and then runs `scripts/verify-plugin-ids.mjs` so SuperGrok, Codex, Claude, speech, Seedance, and X Search do not share Loader row ids, exclusive tool names, or Settings seat ids; `video_generate` is shared on purpose; `x_search` is exclusive to this layer), update this README (and the layer README when that layer changes), then commit and push `main`. A new modality gets its own `#path:` bundle and new ids on first landing; do not park it inside SuperGrok or Codex.
 
 Prefer whatever makes an official `dsh --profile web` install easier for people who did not clone this repo: floating `#path:` specs, `dsh plugin update <package>`, no `remove` then `add` for ordinary upgrades, and pin a commit only when someone needs a freeze.
 
@@ -210,10 +219,10 @@ Install problems: [TROUBLESHOOTING.md](./TROUBLESHOOTING.md).
 1. 确认 `node -v` 是 22 线上的 `v22.19+`，或 `v24+`。不支持 Node 23。
 2. 确认 `dsh --version` 可用。不行就执行 `npm install -g @deepseek-ai/dsh`（已在 `0.1.1-rc.1` 验证）。
 3. 确认 `pnpm --version` 可用。`dsh plugin` 会转发给 pnpm。不行就 `corepack enable`，再 `corepack prepare pnpm@11.7.0 --activate`（或 `npm install -g pnpm`）。
-4. 运行下面 [安装插件](#2-安装插件) 里的五条 `add` 命令。只有用户明确只要其中几个时才跳过。
+4. 运行下面 [安装插件](#2-安装插件) 里的六条 `add` 命令。只有用户明确只要其中几个时才跳过。
 5. 如果 `dsh --profile web`（或 `dsh web`）已经在跑，**先停再开**。新插件只在启动时加载。
 6. 让用户打开 `http://127.0.0.1:3080` → **设置 → Draco-suite**，完成登录 / **保存并验证**（见 [首次配置](#4-首次配置设置--draco-suite)）。你无法代用户完成浏览器 OAuth。
-7. 用 `dsh plugin --profile web list` 核对包名：`draco-grok-oauth`、`draco-codex-oauth`、`draco-speech-gen`、`draco-seedance-gen`、`draco-x-search`。
+7. 用 `dsh plugin --profile web list` 核对包名：`draco-grok-oauth`、`draco-codex-oauth`、`draco-anthropic-oauth`、`draco-speech-gen`、`draco-seedance-gen`、`draco-x-search`。
 8. 之后 `main` 有更新时，执行 `dsh plugin --profile web update <package>`（正常升级不要 `remove` 再 `add`），然后重启 `dsh`。
 
 ### 1. 前置条件
@@ -224,13 +233,13 @@ Install problems: [TROUBLESHOOTING.md](./TROUBLESHOOTING.md).
 | 官方 `dsh` | `dsh --version` | `npm install -g @deepseek-ai/dsh` |
 | PATH 上的 pnpm | `pnpm --version` | `corepack enable` |
 
-`dsh web` 与 `dsh --profile web` 是同一个 Web UI（默认 `http://127.0.0.1:3080`）。官方 DeepSeek 对话仍需要环境变量或 `$DSH_HOME/.env` 里的 `DEEPSEEK_API_KEY`（未设置时 `$DSH_HOME` 为 `~/.dsh`）。这些插件在此之上增加 Grok、GPT-5.6、生图、生视频、语音和 X 搜索。
+`dsh web` 与 `dsh --profile web` 是同一个 Web UI（默认 `http://127.0.0.1:3080`）。官方 DeepSeek 对话仍需要环境变量或 `$DSH_HOME/.env` 里的 `DEEPSEEK_API_KEY`（未设置时 `$DSH_HOME` 为 `~/.dsh`）。这些插件在此之上增加 Grok、GPT-5.6、Claude、生图、生视频、语音和 X 搜索。
 
 已在官方 `dsh` `0.1.1-rc.1` 上验证。
 
 ### 2. 安装插件
 
-每个插件独立，并且各占一个子目录。pnpm 的 `#path:` 用来选那个目录 — 五条命令写法一致。只装你要的，或五条都跑：
+每个插件独立，并且各占一个子目录。pnpm 的 `#path:` 用来选那个目录 — 六条命令写法一致。只装你要的，或六条都跑：
 
 ```sh
 # SuperGrok / xAI — Grok 4.6 + Grok Imagine 生图/生视频
@@ -238,6 +247,9 @@ dsh plugin --profile web add github:dracohu2025-cloud/draco-deepseek-harness-plu
 
 # Codex / ChatGPT — GPT-5.6 Sol / Terra / Luna + gpt-image-2
 dsh plugin --profile web add github:dracohu2025-cloud/draco-deepseek-harness-plugin#path:codex
+
+# Claude / Anthropic — Pro / Max OAuth + Claude Sonnet 4.5 / Opus 4.1 / Haiku 4.5
+dsh plugin --profile web add github:dracohu2025-cloud/draco-deepseek-harness-plugin#path:anthropic
 
 # 语音 / TTS — speech_generate（火山 Doubao TTS / Seed-Audio）
 dsh plugin --profile web add github:dracohu2025-cloud/draco-deepseek-harness-plugin#path:speech
@@ -276,6 +288,7 @@ dsh --profile web
 |---|---|---|
 | SuperGrok | 点 **Sign in with SuperGrok**，在设备码页面授权。备选：粘贴 `XAI_API_KEY` 并选 **xAI (API key)**。命令：`/grok-login`、`/grok-status`。 | 输入框模型列表出现 **Grok 4.6**。令牌：`$DSH_HOME/draco/xai-oauth.json`。 |
 | Codex | 点 **Sign in with Codex**，在 `https://auth.openai.com/codex/device` 授权。命令：`/codex-login`、`/codex-status`。 | 列表出现 **GPT-5.6 Sol / Terra / Luna**。令牌：`$DSH_HOME/draco/codex-oauth.json`。 |
+| Claude（Pro / Max） | 暂无设置卡片。运行 **`/claude-login`**，打开输出的 `claude.ai` 地址并授权，复制回调页上的 `code##state`，再运行 **`/claude-login <code##state>`**。命令：`/claude-status`、`/claude-logout`。 | 列表出现 **Claude Sonnet 4.5 / Opus 4.1 / Haiku 4.5**。令牌：`$DSH_HOME/draco/claude-oauth.json`。 |
 | 生图 | 一个下拉：`Off`、`grok-imagine-image-2.0 (1K/2K)`、`gpt-image-2-low/medium/high`（Codex 登录后才有 GPT 行）。收起时仍显示完整模型 id。 | 选中的 Imagine / Codex 行有绿灯。只登 SuperGrok 时默认 Imagine 2.0 1K。只登 Codex 时默认 `gpt-image-2` medium。两个都登了：自己选一行。 |
 | 生视频 | 一个下拉：`Off`、`grok-imagine-video-1.5`，装了 Seedance 还会出现对应行。 | 选中行有绿灯。SuperGrok 登录后视频默认 Imagine Video 1.5。Seedance 仍需 **保存并验证**。 |
 | 语音 | 选 **doubao-tts** 或 **seed-audio-1.0**，粘贴密钥，**保存并验证**。 | 选中后端有绿灯。Seed-Audio 探针经常要 30 秒以上（宿主最多等 120 秒）。Doubao TTS 通常几秒。 |
@@ -286,6 +299,7 @@ dsh --profile web
 | 后端 | 密钥 |
 |---|---|
 | SuperGrok API key 路线 | `XAI_API_KEY` |
+| Claude API key 路线（OAuth 的可选替代） | `ANTHROPIC_API_KEY` |
 | Doubao TTS | `VOLCENGINE_TTS_APP_ID` + `VOLCENGINE_TTS_ACCESS_TOKEN` |
 | Seed-Audio 1.0 | `SEED_AUDIO_API_KEY`（Seed-Audio 接口用的方舟 API Key，不是 TTS token） |
 | Seedance 2.0 | `ARK_API_KEY`（和火山 LLM 同一把方舟 Key） |
@@ -301,6 +315,7 @@ dsh --profile web
 |---|---|---|
 | Grok 4.6 | Low / Medium / High / Extra high | High。不能关掉推理。 |
 | GPT-5.6 Sol / Terra / Luna | None / Low / Medium / High / Extra high / Max | Medium |
+| Claude Sonnet 4.5 / Opus 4.1 / Haiku 4.5 | None / Low / Medium / High（扩展思考预算） | None。 |
 
 然后正常说话。模型会自己调工具，你不用输入工具名。
 
@@ -328,6 +343,7 @@ dsh --profile web
 ```sh
 dsh plugin --profile web update draco-grok-oauth
 dsh plugin --profile web update draco-codex-oauth
+dsh plugin --profile web update draco-anthropic-oauth
 dsh plugin --profile web update draco-speech-gen
 dsh plugin --profile web update draco-seedance-gen
 dsh plugin --profile web update draco-x-search
@@ -347,6 +363,7 @@ dsh plugin --profile web add 'github:dracohu2025-cloud/draco-deepseek-harness-pl
 ```sh
 dsh plugin --profile web remove draco-grok-oauth
 dsh plugin --profile web remove draco-codex-oauth
+dsh plugin --profile web remove draco-anthropic-oauth
 dsh plugin --profile web remove draco-speech-gen
 dsh plugin --profile web remove draco-seedance-gen
 dsh plugin --profile web remove draco-x-search
@@ -360,6 +377,7 @@ dsh plugin --profile web remove draco-x-search
 |---|---|---|
 | SuperGrok / xAI | `draco-grok-oauth`（`#path:grok`） | [grok/README.md](./grok/README.md) |
 | Codex / ChatGPT | `draco-codex-oauth`（`#path:codex`） | [codex/README.md](./codex/README.md) |
+| Claude / Anthropic | `draco-anthropic-oauth`（`#path:anthropic`） | [anthropic/README.md](./anthropic/README.md) |
 | 语音 / TTS | `draco-speech-gen`（`#path:speech`） | [speech/README.md](./speech/README.md) |
 | Seedance 2.0 | `draco-seedance-gen`（`#path:seedance`） | [seedance/README.md](./seedance/README.md) |
 | X 搜索 | `draco-x-search`（`#path:x-search`） | [x-search/README.md](./x-search/README.md) |

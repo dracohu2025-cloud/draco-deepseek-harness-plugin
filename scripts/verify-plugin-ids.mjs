@@ -12,6 +12,7 @@ const publishRoot = join(dirname(fileURLToPath(import.meta.url)), '..')
 const LAYERS = [
   { name: 'grok', dir: 'grok', packageName: 'draco-grok-oauth' },
   { name: 'codex', dir: 'codex', packageName: 'draco-codex-oauth' },
+  { name: 'anthropic', dir: 'anthropic', packageName: 'draco-anthropic-oauth' },
   { name: 'speech', dir: 'speech', packageName: 'draco-speech-gen' },
   { name: 'seedance', dir: 'seedance', packageName: 'draco-seedance-gen' },
   { name: 'x-search', dir: 'x-search', packageName: 'draco-x-search' },
@@ -24,6 +25,8 @@ const PACKAGE_IDS = new Set(LAYERS.map(layer => layer.packageName))
 const EXCLUSIVE_SEATS = {
   grok: new Set(['xai-oauth']),
   codex: new Set(['codex-oauth']),
+  // The anthropic layer ships no Settings card yet (command-driven login).
+  anthropic: new Set(),
   speech: new Set(['draco-speech-card']),
   seedance: new Set(),
   'x-search': new Set(['draco-x-search-card']),
