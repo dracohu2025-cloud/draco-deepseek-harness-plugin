@@ -12,7 +12,7 @@ import { EventSourceParserStream } from "eventsource-parser/stream";
 * shapes are supported per route: `oauth` resolves the bearer through the
 * `claudeOauth` session (Super Claude Pro / Max), and `api-key` resolves
 * through the credentials seam. OAuth requests carry
-* `anthropic-beta: oauth-2024-12-01`; api-key requests carry `x-api-key`.
+* `anthropic-beta: oauth-2025-04-20`; api-key requests carry `x-api-key`.
 * User and nested tool-result images resolve through `ctx.attachments` into
 * base64 image blocks (jpeg / png / gif / webp). Composer reasoning maps the
 * effort row onto Anthropic extended thinking (none / low / medium / high →
@@ -24,7 +24,7 @@ import { EventSourceParserStream } from "eventsource-parser/stream";
 const name = "draco-llm-messages";
 const DEFAULT_BASE_URL = "https://api.anthropic.com/v1";
 const ANTHROPIC_VERSION = "2023-06-01";
-const OAUTH_BETA_HEADER = "oauth-2024-12-01";
+const OAUTH_BETA_HEADER = "oauth-2025-04-20";
 /** Default stream-idle watchdog, matching the Draco Responses adapter. */
 const DEFAULT_STREAM_IDLE_TIMEOUT_MS = 300 * 1e3;
 /** Fallback output cap when neither the caller nor config sets maxTokens. */

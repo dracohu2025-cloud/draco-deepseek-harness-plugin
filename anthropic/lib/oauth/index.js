@@ -5,10 +5,10 @@ import { dshHomePath } from "@deepseek-ai/dsh-home-paths";
 import { Remote, TypertRemoteService } from "@deepseek-ai/dsh-typert-protocol";
 
 /**
-* Claude (Pro / Max) OAuth session plugin. Implements the public Claude Code
+* Claude (Pro / Max) OAuth session plugin. Implements the current Claude Code
 * login flow: generate a PKCE verifier, hand the user an authorize URL on
-* `claude.ai`, accept the `code##state` string the callback page shows,
-* exchange the code at `console.anthropic.com/v1/oauth/token`, persist tokens
+* `platform.claude.com`, accept the `code##state` string the callback page shows,
+* exchange the code at `platform.claude.com/v1/oauth/token`, persist tokens
 * under the harness home (`$DSH_HOME/draco/claude-oauth.json`), and refresh
 * the access token in the background. The plugin provides the `claudeOauth`
 * service; the Messages adapter resolves its bearer through it, so no API key
@@ -22,13 +22,15 @@ import { Remote, TypertRemoteService } from "@deepseek-ai/dsh-typert-protocol";
 * @module draco-anthropic-oauth/oauth
 */
 const name = "draco-oauth-claude";
-/** Claude Code OAuth constants (public, shipped inside the official CLI). */
-const ISSUER = "https://claude.ai";
+/** Claude Code OAuth constants (current production values, extracted from the published @anthropic-ai/claude-code bundle). */
+const ISSUER = "https://platform.claude.com";
 const AUTHORIZE_URL = `${ISSUER}/oauth/authorize`;
-const TOKEN_URL = "https://console.anthropic.com/v1/oauth/token";
-const REDIRECT_URI = "https://console.anthropic.com/oauth/code/callback";
-const CLIENT_ID = "9d1c25a6-e721-4b48-9e7d-0e9d92170b29";
-const SCOPE = "org:create_api_key user:profile user:inference";
+const TOKEN_URL = `${ISSUER}/v1/oauth/token`;
+const REDIRECT_URI = `${ISSUER}/oauth/code/callback`;
+const CLIENT_ID = "9d1c250a-e61b-44d9-88ed-5944d1962f5e";
+const SCOPE = "org:create_api_key user:profile user:inference user:sessions:claude_code user:mcp_servers user:file_upload";
+/** Token-exchange beta header required by the current OAuth surface. */
+const OAUTH_BETA = "oauth-2025-04-20";
 /** Claude access tokens live about eight hours; refresh one hour early. */
 const REFRESH_SKEW_MS = 3600 * 1e3;
 /** A pending code-paste login times out after ten minutes. */
@@ -157,14 +159,15 @@ function newOpaque(bytes) {
 	return base64Url(randomBytes(bytes)).replace(/[=_-]/g, (ch) => ch === "=" ? "" : ch);
 }
 /** POST JSON and parse the response, with uniform failure classification. */
-async function postJson(url, body, okCodes = [200]) {
+async function postJson(url, body, okCodes = [200], extraHeaders = {}) {
 	let response;
 	try {
 		response = await fetch(url, {
 			method: "POST",
 			headers: {
 				"content-type": "application/json",
-				accept: "application/json"
+				accept: "application/json",
+				...extraHeaders
 			},
 			body: JSON.stringify(body)
 		});
@@ -297,7 +300,7 @@ function apply(ctx) {
 			redirect_uri: REDIRECT_URI,
 			client_id: CLIENT_ID,
 			code_verifier: pending.verifier
-		});
+		}, [200], { "anthropic-beta": OAUTH_BETA });
 		const next = tokensFromPayload(data);
 		pending = void 0;
 		tokens = next;
@@ -319,7 +322,7 @@ function apply(ctx) {
 				grant_type: "refresh_token",
 				refresh_token: current.refreshToken,
 				client_id: CLIENT_ID
-			})).data);
+			}, [200], { "anthropic-beta": OAUTH_BETA })).data);
 		} catch (error) {
 			if (error.code === "GRANT") {
 				tokens = void 0;
