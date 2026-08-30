@@ -7,7 +7,7 @@ This repository publishes installable DeepSeek Harness plugin bundles. Humans an
 - Install into the **official** Web profile: `dsh plugin --profile web add github:…#path:<layer>` then `dsh --profile web`. The six layers are `grok`, `codex`, `anthropic`, `speech`, `seedance`, `x-search`.
 - Follow README.md from the top (English or 中文). Copy the six `add` commands unless the human asked for a subset.
 - After `add` or `update`, restart `dsh`. Plugins load only on boot.
-- Send the human to **Settings → Draco-suite** for OAuth and **Save and verify**. You cannot complete device-code login in their browser. The exception is the `anthropic` layer (no card yet): the human runs `/claude-login`, opens the URL, and pastes back `/claude-login <code##state>` — you cannot do their browser step either.
+- Send the human to **Settings → Draco-suite** for OAuth and **Save and verify**. You cannot complete the browser step for any provider. Grok and Codex use device codes; the `anthropic` card (or `/claude-login`) uses code-paste: the human opens the URL and pastes back the `code##state` string.
 - Upgrade with `dsh plugin --profile web update <package>` (`draco-grok-oauth`, `draco-codex-oauth`, `draco-anthropic-oauth`, `draco-speech-gen`, `draco-seedance-gen`, `draco-x-search`).
 - If SuperGrok is still installed from the old root spec (no `#path:grok`), one-time `remove` then `add` with `#path:grok`.
 

@@ -3,13 +3,16 @@
 #   dsh plugin --profile web add github:dracohu2025-cloud/draco-deepseek-harness-plugin#path:anthropic
 # Then boot:
 #   dsh --profile web
-# Login is command-driven for now (no Settings card yet):
+# Sign in from Settings → Draco-suite → "Claude (Pro / Max)", or from commands:
 #   /claude-login        → prints the authorize URL
 #   /claude-login <code> → paste the code##state string from the callback page
 
 - insert:
     - id: draco-anthropic-oauth
       name: draco-anthropic-oauth/oauth
+
+    - id: draco-anthropic-oauth-ui
+      name: draco-anthropic-oauth
 
     - id: draco-anthropic-llm-messages
       name: draco-anthropic-oauth/messages

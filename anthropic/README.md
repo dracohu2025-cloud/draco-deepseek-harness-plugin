@@ -18,8 +18,9 @@ and Codex layers.
   `content_block_stop`; `tool_use` stop maps to the harness `tool-calls`
   finish reason.
 
-This layer ships **no Settings card yet**; login is command-driven and works
-in the Web composer and the terminal alike.
+The **Settings → Draco-suite → Claude (Pro / Max)** card drives the same
+login from the browser; the commands below work in the Web composer and the
+terminal alike.
 
 **Provenance:** unlike the other layers, `anthropic/` is currently
 hand-written in this publish repo — there is no fork package behind it yet.
@@ -27,6 +28,11 @@ hand-written in this publish repo — there is no fork package behind it yet.
 matching `packages/draco/anthropic` exists in the fork.
 
 ## Login
+
+Card: **Settings → Draco-suite → Claude (Pro / Max) → Sign in with Claude**,
+open the authorize page, approve, then paste the `code##state` text the
+callback page shows into the card and press **Complete sign-in**. Command
+equivalents:
 
 ```
 /claude-login                 # prints the authorize URL

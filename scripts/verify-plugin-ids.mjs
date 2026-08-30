@@ -25,8 +25,7 @@ const PACKAGE_IDS = new Set(LAYERS.map(layer => layer.packageName))
 const EXCLUSIVE_SEATS = {
   grok: new Set(['xai-oauth']),
   codex: new Set(['codex-oauth']),
-  // The anthropic layer ships no Settings card yet (command-driven login).
-  anthropic: new Set(),
+  anthropic: new Set(['claude-oauth']),
   speech: new Set(['draco-speech-card']),
   seedance: new Set(),
   'x-search': new Set(['draco-x-search-card']),
@@ -56,7 +55,7 @@ function seatIds(text, packageName) {
     const id = match[1]
     if (PACKAGE_IDS.has(id) || id === packageName) continue
     if (id.includes('/')) continue
-    if (/^(draco-|xai-oauth$|codex-oauth$)/.test(id)) ids.add(id)
+    if (/^(draco-|xai-oauth$|codex-oauth$|claude-oauth$)/.test(id)) ids.add(id)
   }
   return ids
 }

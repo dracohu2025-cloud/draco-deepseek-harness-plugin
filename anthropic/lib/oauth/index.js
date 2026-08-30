@@ -2,6 +2,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { createHash, randomBytes } from "node:crypto";
 import { dshHomePath } from "@deepseek-ai/dsh-home-paths";
+import { Remote, TypertRemoteService } from "@deepseek-ai/dsh-typert-protocol";
 
 /**
 * Claude (Pro / Max) OAuth session plugin. Implements the public Claude Code
@@ -13,9 +14,11 @@ import { dshHomePath } from "@deepseek-ai/dsh-home-paths";
 * service; the Messages adapter resolves its bearer through it, so no API key
 * is required when a Claude subscription is active.
 *
-* Login is command-driven in this layer (no Settings card yet):
-* `/claude-login` starts a login, `/claude-login <code##state>` completes it,
-* `/claude-status` shows state, `/claude-logout` forgets the session.
+* Login works from the Settings card (Sign in with Claude → open URL → paste
+* the `code##state`) and from commands: `/claude-login` starts a login,
+* `/claude-login <code##state>` completes it, `/claude-status` shows state,
+* `/claude-logout` forgets the session. The `claudeOauthRemote` Typert
+* service exposes the client-safe subset used by the browser card.
 * @module draco-anthropic-oauth/oauth
 */
 const name = "draco-oauth-claude";
@@ -40,6 +43,96 @@ var ClaudeOauthError = class extends Error {
 		super(message);
 		this.code = code;
 		this.name = "ClaudeOauthError";
+	}
+};
+/**
+* Attach a direct `Remote` export marker to an instance method without the
+* TypeScript decorator pipeline: the protocol decorator only consumes the
+* decorator context, and the initializer it registers runs against this
+* instance — which is exactly what the down-leveled `__esDecorate` output
+* of the generated halves does at construction time.
+*/
+function markRemoteMethod(service, methodName) {
+	Remote(service[methodName], {
+		kind: "method",
+		name: methodName,
+		static: false,
+		private: false,
+		access: {
+			has: (target) => methodName in target,
+			get: (target) => target[methodName]
+		},
+		addInitializer(fn) {
+			fn.call(service);
+		}
+	});
+}
+/**
+* Typert gateway surface for the Settings card. Every method returns only
+* client-safe state (URLs, timestamps, error text) and never a token; the
+* gateway reflects parameter wiring from the method names below, so the
+* browser bundle's descriptors must keep these exact names and arity.
+*/
+var ClaudeOauthRemote = class extends TypertRemoteService {
+	service;
+	constructor(ctx, service) {
+		super(ctx, "claudeOauthRemote");
+		this.service = service;
+		for (const methodName of ["startLogin", "completeLogin", "status", "logout"]) markRemoteMethod(this, methodName);
+	}
+	/** Start (or reuse) a PKCE authorize round and return the URL to open. */
+	startLogin() {
+		try {
+			return {
+				status: "awaiting-paste",
+				verificationUri: this.service.beginLogin().verificationUri
+			};
+		} catch (error) {
+			return {
+				status: "error",
+				error: String(error)
+			};
+		}
+	}
+	/** Complete a pending round with the pasted `code##state` string. */
+	async completeLogin(rawCode) {
+		try {
+			const next = await this.service.completeLogin(String(rawCode));
+			return {
+				status: "active",
+				expiresAt: next.expiresAt
+			};
+		} catch (error) {
+			return {
+				status: "error",
+				error: error instanceof ClaudeOauthError ? error.message : String(error)
+			};
+		}
+	}
+	/** Current session state, client-safe. */
+	status() {
+		const state = this.service.status();
+		switch (state.kind) {
+			case "awaiting-approval": return {
+				kind: "awaiting-paste",
+				verificationUri: state.verificationUri
+			};
+			case "active": return {
+				kind: "active",
+				expiresAt: state.expiresAt
+			};
+			case "error": return {
+				kind: "error",
+				message: state.message
+			};
+			default: return {
+				kind: state.kind === "expired" ? "expired" : "idle"
+			};
+		}
+	}
+	/** Forget the stored session. */
+	logout() {
+		this.service.logout();
 	}
 };
 /** Decode one JWT claim set; `undefined` for anything not shaped like a JWT. */
@@ -282,6 +375,7 @@ function apply(ctx) {
 		return () => clearInterval(id);
 	}, "draco-oauth-claude: token keeper");
 	ctx.provide("claudeOauth", service);
+	new ClaudeOauthRemote(ctx, service);
 	loadTokens();
 	const commands = ctx.get("commands");
 	if (commands !== void 0) {

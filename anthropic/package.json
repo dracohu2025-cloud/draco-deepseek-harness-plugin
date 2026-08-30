@@ -19,6 +19,7 @@
     ".": "./lib/index.js",
     "./oauth": "./lib/oauth/index.js",
     "./messages": "./lib/messages/index.js",
+    "./client": "./lib/client.js",
     "./invariant": "./lib/invariant.js",
     "./cordis.patch.yml": "./cordis.patch.yml",
     "./package.json": "./package.json"
@@ -32,22 +33,37 @@
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "inject": [
+        "@deepseek-ai/dsh-client-locale"
+      ],
+      "platform": "web"
     }
   },
   "peerDependencies": {
     "@deepseek-ai/cordis": ">=3.0.0",
     "@deepseek-ai/dsh-attachment": ">=0.0.1-rc.1",
+    "@deepseek-ai/dsh-client-locale": ">=0.0.1-rc.1",
     "@deepseek-ai/dsh-commands": ">=0.0.1-rc.1",
     "@deepseek-ai/dsh-credentials": ">=0.0.1-rc.1",
     "@deepseek-ai/dsh-home-paths": ">=0.0.1-rc.1",
     "@deepseek-ai/dsh-llm": ">=0.0.1-rc.1",
-    "@deepseek-ai/dsh-timeout": ">=0.0.1-rc.1"
+    "@deepseek-ai/dsh-timeout": ">=0.0.1-rc.1",
+    "@deepseek-ai/dsh-typert-protocol": ">=0.0.1-rc.1",
+    "react": ">=18"
   },
   "peerDependenciesMeta": {
     "@deepseek-ai/dsh-attachment": {
       "optional": true
     },
     "@deepseek-ai/dsh-commands": {
+      "optional": true
+    },
+    "@deepseek-ai/dsh-client-locale": {
+      "optional": true
+    },
+    "react": {
       "optional": true
     }
   },
