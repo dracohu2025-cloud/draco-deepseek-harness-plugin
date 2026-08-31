@@ -28,7 +28,8 @@ const AUTHORIZE_URL = `${ISSUER}/oauth/authorize`;
 const TOKEN_URL = `${ISSUER}/v1/oauth/token`;
 const REDIRECT_URI = `${ISSUER}/oauth/code/callback`;
 const CLIENT_ID = "9d1c250a-e61b-44d9-88ed-5944d1962f5e";
-const SCOPE = "org:create_api_key user:profile user:inference user:sessions:claude_code user:mcp_servers user:file_upload";
+/** Console-flow scope: the server rejects unregistered scopes (the agentic extras belong to the cai flow). */
+const SCOPE = "org:create_api_key user:profile user:inference";
 /** Token-exchange beta header required by the current OAuth surface. */
 const OAUTH_BETA = "oauth-2025-04-20";
 /** Claude access tokens live about eight hours; refresh one hour early. */
