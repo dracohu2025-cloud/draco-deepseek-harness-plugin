@@ -6,8 +6,9 @@ and Codex layers.
 
 - Provider routes: `claude-oauth` (subscription bearer, no API key) and
   `anthropic` (classic `ANTHROPIC_API_KEY`).
-- Composer models (config-editable in `cordis.patch.yml`): **Claude Sonnet
-  4.5**, **Claude Opus 4.1**, **Claude Haiku 4.5** (200k context advertised).
+- Composer models (config-editable in `cordis.patch.yml`): **Claude Opus 5 /
+  Opus 4.8 / Sonnet 5 / Sonnet 4.6 / Haiku 4.5 / Fable 5** — ids and context
+  windows verified against the live Models API over the OAuth session.
 - Reasoning row: **None / Low / Medium / High** mapped onto Anthropic
   extended thinking (0 / 4 096 / 10 240 / 32 768 thinking tokens; default
   **None**). `temperature` is omitted while thinking is on, as the API

@@ -1,7 +1,7 @@
 {
   "name": "draco-anthropic-oauth",
   "version": "0.1.0",
-  "description": "DeepSeek Harness plugin: Claude (Pro / Max) OAuth login plus the Anthropic Messages API adapter (Claude Sonnet 4.5 / Opus 4.1 / Haiku 4.5, image input, extended-thinking effort)",
+  "description": "DeepSeek Harness plugin: Claude (Pro / Max) OAuth login plus the Anthropic Messages API adapter (Opus 5 / Opus 4.8 / Sonnet 5 / Sonnet 4.6 / Haiku 4.5 / Fable 5, image input, extended-thinking effort)",
   "license": "MIT",
   "type": "module",
   "private": false,
