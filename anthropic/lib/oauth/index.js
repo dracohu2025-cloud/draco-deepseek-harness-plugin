@@ -7,7 +7,7 @@ import { Remote, TypertRemoteService } from "@deepseek-ai/dsh-typert-protocol";
 /**
 * Claude (Pro / Max) OAuth session plugin. Implements the current Claude Code
 * login flow: generate a PKCE verifier, hand the user an authorize URL on
-* `platform.claude.com`, accept the `code##state` string the callback page shows,
+* `platform.claude.com`, accept the `code#state` string the callback page shows,
 * exchange the code at `platform.claude.com/v1/oauth/token`, persist tokens
 * under the harness home (`$DSH_HOME/draco/claude-oauth.json`), and refresh
 * the access token in the background. The plugin provides the `claudeOauth`
@@ -15,8 +15,8 @@ import { Remote, TypertRemoteService } from "@deepseek-ai/dsh-typert-protocol";
 * is required when a Claude subscription is active.
 *
 * Login works from the Settings card (Sign in with Claude → open URL → paste
-* the `code##state`) and from commands: `/claude-login` starts a login,
-* `/claude-login <code##state>` completes it, `/claude-status` shows state,
+* the `code#state`) and from commands: `/claude-login` starts a login,
+* `/claude-login <code#state>` completes it, `/claude-status` shows state,
 * `/claude-logout` forgets the session. The `claudeOauthRemote` Typert
 * service exposes the client-safe subset used by the browser card.
 * @module draco-anthropic-oauth/oauth
@@ -96,7 +96,7 @@ var ClaudeOauthRemote = class extends TypertRemoteService {
 			};
 		}
 	}
-	/** Complete a pending round with the pasted `code##state` string. */
+	/** Complete a pending round with the pasted `code#state` string. */
 	async completeLogin(rawCode) {
 		try {
 			const next = await this.service.completeLogin(String(rawCode));
@@ -256,7 +256,6 @@ function apply(ctx) {
 		const challenge = base64Url(createHash("sha256").update(verifier).digest());
 		const state = newOpaque(16);
 		const params = new URLSearchParams({
-			code: "placeholder",
 			client_id: CLIENT_ID,
 			response_type: "code",
 			redirect_uri: REDIRECT_URI,
@@ -274,12 +273,12 @@ function apply(ctx) {
 		status = {
 			kind: "awaiting-approval",
 			verificationUri: pending.verificationUri,
-			userCodeHint: "`/claude-login <code##state>` from the callback page",
+			userCodeHint: "`/claude-login <code#state>` from the callback page",
 			startedAt: Date.now()
 		};
 		return pending;
 	};
-	/** Complete a pending login with the `code##state` string from the callback page. */
+	/** Complete a pending login with the `code#state` string from the callback page (a legacy `code##state` paste is normalized too). */
 	const completeLogin = async (raw) => {
 		const pasted = raw.trim();
 		if (pending === void 0) throw new ClaudeOauthError("no pending Claude login; run /claude-login first", "NO_PENDING");
@@ -288,10 +287,11 @@ function apply(ctx) {
 			status = { kind: "idle" };
 			throw new ClaudeOauthError("Claude login expired; run /claude-login again", "EXPIRED");
 		}
-		const separator = pasted.lastIndexOf("##");
-		if (separator <= 0) throw new ClaudeOauthError("paste the full `code##state` string from the callback page", "PASTE");
-		const code = pasted.slice(0, separator);
-		const state = pasted.slice(separator + 2);
+		const normalized = pasted.includes("##") ? pasted.replace(/##/g, "#") : pasted;
+		const separator = normalized.lastIndexOf("#");
+		if (separator <= 0) throw new ClaudeOauthError("paste the full `code#state` string from the callback page", "PASTE");
+		const code = normalized.slice(0, separator);
+		const state = normalized.slice(separator + 1);
 		if (state !== pending.state) throw new ClaudeOauthError("state mismatch between /claude-login and the pasted code; start a fresh login", "STATE");
 		const { data } = await postJson(TOKEN_URL, {
 			grant_type: "authorization_code",
@@ -384,7 +384,7 @@ function apply(ctx) {
 	if (commands !== void 0) {
 		commands.register({
 			name: "claude-login",
-			description: "Start a Claude (Pro / Max) OAuth login, or finish one: /claude-login <code##state>.",
+			description: "Start a Claude (Pro / Max) OAuth login, or finish one: /claude-login <code#state>.",
 			handler: async (invocation) => {
 				const raw = invocation.rawInput.trim();
 				if (raw.length === 0) {
@@ -392,7 +392,7 @@ function apply(ctx) {
 						const round = beginLogin();
 						return {
 							kind: "success",
-							text: `Claude OAuth login started. Open ${round.verificationUri} in a browser, sign in, approve, then copy the \`code##state\` string the callback page shows and run: /claude-login <that string>. The session activates automatically; check /claude-status.`
+							text: `Claude OAuth login started. Open ${round.verificationUri} in a browser, sign in, approve, then copy the \`code#state\` string the callback page shows and run: /claude-login <that string>. The session activates automatically; check /claude-status.`
 						};
 					} catch (error) {
 						return {

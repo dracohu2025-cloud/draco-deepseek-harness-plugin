@@ -30,15 +30,15 @@ matching `packages/draco/anthropic` exists in the fork.
 ## Login
 
 Card: **Settings → Draco-suite → Claude (Pro / Max) → Sign in with Claude**,
-open the authorize page, approve, then paste the `code##state` text the
+open the authorize page, approve, then paste the `code#state` text the
 callback page shows into the card and press **Complete sign-in**. Command
 equivalents:
 
 ```
 /claude-login                 # prints the authorize URL
 # open the URL, sign in with your Claude Pro / Max account, approve,
-# copy the `code##state` string the callback page shows, then:
-/claude-login <code##state>   # completes the token exchange
+# copy the `code#state` string the callback page shows, then:
+/claude-login <code#state>   # completes the token exchange
 /claude-status                # session state
 /claude-logout                # forget the session
 ```

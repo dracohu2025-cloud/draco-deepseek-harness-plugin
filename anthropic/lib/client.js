@@ -105,11 +105,11 @@ window.__ModuleLoader__.load({
 		/** The card renders its own copy; the locale dictionary below mirrors it for zh. */
 		const strings = {
 			"provider.name": "Claude (Pro / Max)",
-			"idle.hint": "Sign in with your Claude subscription — no API key. After approving in the browser, copy the code##state text the callback page shows and paste it back here.",
+			"idle.hint": "Sign in with your Claude subscription — no API key. After approving in the browser, copy the code#state text the callback page shows and paste it back here.",
 			"idle.signin": "Sign in with Claude",
 			"awaiting.link": "Open the Claude sign-in page",
-			"awaiting.note": "Approve the request, then copy the `code##state` text the callback page shows into the field below.",
-			"awaiting.placeholder": "code##state",
+			"awaiting.note": "Approve the request, then copy the `code#state` text the callback page shows into the field below.",
+			"awaiting.placeholder": "code#state",
 			"awaiting.submit": "Complete sign-in",
 			"awaiting.pending": "Waiting for the paste…",
 			"active.ready": "Signed in",
@@ -120,11 +120,11 @@ window.__ModuleLoader__.load({
 		};
 		const zh = {
 			"provider.name": "Claude（Pro / Max）",
-			"idle.hint": "使用 Claude 订阅登录——无需 API Key。在浏览器中批准后，把回调页面显示的 code##state 粘贴回这里。",
+			"idle.hint": "使用 Claude 订阅登录——无需 API Key。在浏览器中批准后，把回调页面显示的 code#state 粘贴回这里。",
 			"idle.signin": "使用 Claude 登录",
 			"awaiting.link": "打开 Claude 登录页面",
-			"awaiting.note": "批准请求后，把回调页面显示的 code##state 文本粘贴到下面的输入框。",
-			"awaiting.placeholder": "code##state",
+			"awaiting.note": "批准请求后，把回调页面显示的 code#state 文本粘贴到下面的输入框。",
+			"awaiting.placeholder": "code#state",
 			"awaiting.submit": "完成登录",
 			"awaiting.pending": "等待粘贴…",
 			"active.ready": "已登录",

@@ -88,7 +88,7 @@ Every installed plugin puts cards on **Settings → Draco-suite**. A green ready
 |---|---|---|
 | SuperGrok | **Sign in with SuperGrok** and approve the device-code URL. Fallback: paste `XAI_API_KEY` and pick **xAI (API key)**. CLI: `/grok-login`, `/grok-status`. | Composer lists **Grok 4.6**. Tokens: `$DSH_HOME/draco/xai-oauth.json`. |
 | Codex | **Sign in with Codex** and approve `https://auth.openai.com/codex/device`. CLI: `/codex-login`, `/codex-status`. | Composer lists **GPT-5.6 Sol / Terra / Luna**. Tokens: `$DSH_HOME/draco/codex-oauth.json`. |
-| Claude (Pro / Max) | **Sign in with Claude** opens the `claude.ai` authorize page; approve, then paste the `code##state` string the callback page shows back into the card. CLI: `/claude-login [<code##state>]`, `/claude-status`, `/claude-logout`. | Composer lists **Claude Sonnet 4.5 / Opus 4.1 / Haiku 4.5**. Tokens: `$DSH_HOME/draco/claude-oauth.json`. |
+| Claude (Pro / Max) | **Sign in with Claude** opens the `claude.ai` authorize page; approve, then paste the `code#state` string the callback page shows back into the card. CLI: `/claude-login [<code#state>]`, `/claude-status`, `/claude-logout`. | Composer lists **Claude Sonnet 4.5 / Opus 4.1 / Haiku 4.5**. Tokens: `$DSH_HOME/draco/claude-oauth.json`. |
 | Image generation | One dropdown: `Off`, `grok-imagine-image-2.0 (1K/2K)`, `gpt-image-2-low/medium/high` (Codex rows appear after Codex login). Closed control shows the full model id. | Selected Imagine / Codex row has a green dot. SuperGrok-only defaults to Imagine 2.0 1K. Codex-only defaults to `gpt-image-2` medium. Both signed in: pick a row yourself. |
 | Video generation | One dropdown: `Off`, `grok-imagine-video-1.5`, plus Seedance rows when that plugin is installed. | Selected row has a green dot. SuperGrok login defaults video to Imagine Video 1.5. Seedance still needs **Save and verify**. |
 | Speech | Pick **doubao-tts** or **seed-audio-1.0**. Paste keys. **Save and verify**. | Green dot on the selected backend. Seed-Audio often takes 30s+ (host waits up to 120s). Doubao TTS is usually a few seconds. |
@@ -288,7 +288,7 @@ dsh --profile web
 |---|---|---|
 | SuperGrok | 点 **Sign in with SuperGrok**，在设备码页面授权。备选：粘贴 `XAI_API_KEY` 并选 **xAI (API key)**。命令：`/grok-login`、`/grok-status`。 | 输入框模型列表出现 **Grok 4.6**。令牌：`$DSH_HOME/draco/xai-oauth.json`。 |
 | Codex | 点 **Sign in with Codex**，在 `https://auth.openai.com/codex/device` 授权。命令：`/codex-login`、`/codex-status`。 | 列表出现 **GPT-5.6 Sol / Terra / Luna**。令牌：`$DSH_HOME/draco/codex-oauth.json`。 |
-| Claude（Pro / Max） | 点 **使用 Claude 登录**，打开 `claude.ai` 授权页并批准，把回调页显示的 `code##state` 粘贴回卡片完成登录。命令：`/claude-login [<code##state>]`、`/claude-status`、`/claude-logout`。 | 列表出现 **Claude Sonnet 4.5 / Opus 4.1 / Haiku 4.5**。令牌：`$DSH_HOME/draco/claude-oauth.json`。 |
+| Claude（Pro / Max） | 点 **使用 Claude 登录**，打开 `claude.ai` 授权页并批准，把回调页显示的 `code#state` 粘贴回卡片完成登录。命令：`/claude-login [<code#state>]`、`/claude-status`、`/claude-logout`。 | 列表出现 **Claude Sonnet 4.5 / Opus 4.1 / Haiku 4.5**。令牌：`$DSH_HOME/draco/claude-oauth.json`。 |
 | 生图 | 一个下拉：`Off`、`grok-imagine-image-2.0 (1K/2K)`、`gpt-image-2-low/medium/high`（Codex 登录后才有 GPT 行）。收起时仍显示完整模型 id。 | 选中的 Imagine / Codex 行有绿灯。只登 SuperGrok 时默认 Imagine 2.0 1K。只登 Codex 时默认 `gpt-image-2` medium。两个都登了：自己选一行。 |
 | 生视频 | 一个下拉：`Off`、`grok-imagine-video-1.5`，装了 Seedance 还会出现对应行。 | 选中行有绿灯。SuperGrok 登录后视频默认 Imagine Video 1.5。Seedance 仍需 **保存并验证**。 |
 | 语音 | 选 **doubao-tts** 或 **seed-audio-1.0**，粘贴密钥，**保存并验证**。 | 选中后端有绿灯。Seed-Audio 探针经常要 30 秒以上（宿主最多等 120 秒）。Doubao TTS 通常几秒。 |
