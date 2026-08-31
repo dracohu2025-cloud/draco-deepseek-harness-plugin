@@ -7,7 +7,7 @@ import { Remote, TypertRemoteService } from "@deepseek-ai/dsh-typert-protocol";
 /**
 * Claude (Pro / Max) OAuth session plugin. Implements the current Claude Code
 * login flow: generate a PKCE verifier, hand the user an authorize URL on
-* `platform.claude.com`, accept the `code#state` string the callback page shows,
+* `claude.com/cai`, accept the `code#state` string the callback page shows,
 * exchange the code at `platform.claude.com/v1/oauth/token`, persist tokens
 * under the harness home (`$DSH_HOME/draco/claude-oauth.json`), and refresh
 * the access token in the background. The plugin provides the `claudeOauth`
@@ -22,14 +22,13 @@ import { Remote, TypertRemoteService } from "@deepseek-ai/dsh-typert-protocol";
 * @module draco-anthropic-oauth/oauth
 */
 const name = "draco-oauth-claude";
-/** Claude Code OAuth constants (current production values, extracted from the published @anthropic-ai/claude-code bundle). */
-const ISSUER = "https://platform.claude.com";
-const AUTHORIZE_URL = `${ISSUER}/oauth/authorize`;
-const TOKEN_URL = `${ISSUER}/v1/oauth/token`;
-const REDIRECT_URI = `${ISSUER}/oauth/code/callback`;
+/** Claude Code OAuth constants (production values, extracted live from @anthropic-ai/claude-code 2.1.251). */
+const AUTHORIZE_URL = "https://claude.com/cai/oauth/authorize";
+const TOKEN_URL = "https://platform.claude.com/v1/oauth/token";
+const REDIRECT_URI = "https://platform.claude.com/oauth/code/callback";
 const CLIENT_ID = "9d1c250a-e61b-44d9-88ed-5944d1962f5e";
-/** Console-flow scope: the server rejects unregistered scopes (the agentic extras belong to the cai flow). */
-const SCOPE = "org:create_api_key user:profile user:inference";
+/** The cai authorize endpoint expects the full agentic scope set (matching the CLI). */
+const SCOPE = "org:create_api_key user:profile user:inference user:sessions:claude_code user:mcp_servers user:file_upload";
 /** Token-exchange beta header required by the current OAuth surface. */
 const OAUTH_BETA = "oauth-2025-04-20";
 /** Claude access tokens live about eight hours; refresh one hour early. */
@@ -255,8 +254,9 @@ function apply(ctx) {
 		if (pending !== void 0 && Date.now() < pending.expiresAt) return pending;
 		const verifier = newOpaque(32);
 		const challenge = base64Url(createHash("sha256").update(verifier).digest());
-		const state = newOpaque(16);
+		const state = newOpaque(32);
 		const params = new URLSearchParams({
+			code: "true",
 			client_id: CLIENT_ID,
 			response_type: "code",
 			redirect_uri: REDIRECT_URI,
